@@ -11,9 +11,6 @@ internal sealed class ExpenseSplitConfiguration : IEntityTypeConfiguration<Expen
     {
         modelBuilder.HasKey(expenseSplit => new { expenseSplit.ExpenseId, expenseSplit.PersonaId });
 
-        modelBuilder.Property(expenseSplit => expenseSplit.Amount)
-            .IsRequired();
-
         modelBuilder.Property(expenseSplit => expenseSplit.ExpenseId)
             .IsRequired();
 

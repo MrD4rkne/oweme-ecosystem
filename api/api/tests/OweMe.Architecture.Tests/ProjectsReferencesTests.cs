@@ -11,24 +11,6 @@ public class ProjectsReferencesTests
     private const string PersistenceNamespace = "OweMe.Persistence";
     private const string PresentationNamespace = "OweMe.Api";
 
-    [Fact]
-    public void Domain_ShouldNot_HaveDependencyOnApplicationProject()
-    {
-        // Arrange
-        var domainAssembly = Assembly.Load(DomainNamespace);
-
-        // Act
-        var result = Types.InAssembly(domainAssembly)
-            .That()
-            .ResideInNamespace(DomainNamespace)
-            .ShouldNot()
-            .HaveDependencyOnAny(ApplicationNamespace)
-            .GetResult();
-
-        // Assert
-        Assert.True(result.IsSuccessful, "Domain project has dependencies on Application project.");
-    }
-
     [Theory]
     [InlineData(DomainNamespace, new[] { ApplicationNamespace, InfrastructureNamespace, PersistenceNamespace, PresentationNamespace })]
     [InlineData(ApplicationNamespace, new[] { InfrastructureNamespace, PersistenceNamespace, PresentationNamespace })]
@@ -50,5 +32,24 @@ public class ProjectsReferencesTests
         // Assert
         Assert.True(result.IsSuccessful,
             $"{projectName} depends on outer projects: {string.Join(", ", result.FailingTypeNames ?? [])}");
+    }
+
+    [Fact]
+    public void Endpoints_ShouldNot_DependOnPersistence()
+    {
+        // Arrange
+        var assembly = Assembly.Load(PresentationNamespace);
+        var endpoints = Types.InAssembly(assembly).That().ResideInNamespace("OweMe.Api.Endpoints");
+        Assert.NotEmpty(endpoints.GetTypes());
+
+        // Act
+        var result = endpoints
+            .ShouldNot()
+            .HaveDependencyOnAny(PersistenceNamespace, "Microsoft.EntityFrameworkCore")
+            .GetResult();
+
+        // Assert
+        Assert.True(result.IsSuccessful,
+            $"Endpoints must go through IMessageBus, not the DbContext: {string.Join(", ", result.FailingTypeNames ?? [])}");
     }
 }
