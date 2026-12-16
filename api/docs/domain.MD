@@ -34,4 +34,6 @@ erDiagram
 
 There is no users table; `user_id` is the Keycloak `sub`. GROUP, PERSONA and EXPENSE also carry `created_by`, `created_at`, `updated_by`, `updated_at`.
 
+PERSONA uses the Postgres system column `xmin` as an optimistic concurrency token (shadow property `Version`); it adds no real column.
+
 An expense has no total column: its total is the sum of its splits' `amount`.

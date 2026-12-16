@@ -37,7 +37,8 @@ public sealed class Persona : AuditableEntity
 
         if (IsAssigned)
         {
-            return new AlreadyAssigned();
+            // Assigning to the same user again is a no-op, so retries and double clicks succeed.
+            return UserId == assignee ? new Success() : new AlreadyAssigned();
         }
 
         UserId = assignee;

@@ -43,4 +43,12 @@ public static class ProblemsExtensions
             title: "Forbidden",
             detail: forbidden.Detail);
     }
+
+    public static IResult ToProblem(this Conflict conflict)
+    {
+        return Results.Problem(
+            statusCode: StatusCodes.Status409Conflict,
+            title: "Conflict",
+            detail: conflict.Detail);
+    }
 }
