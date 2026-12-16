@@ -1,0 +1,7 @@
+# Ansible collections for CI and local runs: ansible-galaxy collection install -r requirements.yml
+# community.general 14 moved the keycloak_* modules to middleware_automation.keycloak; stay on 13 until we migrate.
+collections:
+  - name: community.general
+    version: "13.5.2"
+  - name: community.docker
+    version: "5.4.2"

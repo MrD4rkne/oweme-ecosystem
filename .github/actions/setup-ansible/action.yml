@@ -13,11 +13,13 @@ runs:
   steps:
     - name: Install Ansible
       shell: bash
-      run: pipx install ansible-core
+      working-directory: ${{ inputs.working-directory }}
+      run: pipx install ansible-core --pip-args="-c requirements.txt"
 
     - name: Install collections
       shell: bash
-      run: ansible-galaxy collection install "community.docker:>=3.13.0" community.general
+      working-directory: ${{ inputs.working-directory }}
+      run: ansible-galaxy collection install -r requirements.yml
 
     - name: Write credential files
       shell: bash
