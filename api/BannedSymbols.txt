@@ -1,2 +1,3 @@
 M:Microsoft.AspNetCore.Http.Results.Forbid(Microsoft.AspNetCore.Authentication.AuthenticationProperties,System.Collections.Generic.IList{System.String});Use Results.Problem(statusCode: 403, ...) so the 403 body is problem+json.
 M:Microsoft.AspNetCore.Http.TypedResults.Forbid(Microsoft.AspNetCore.Authentication.AuthenticationProperties,System.Collections.Generic.IList{System.String});Use TypedResults.Problem(statusCode: 403, ...) so the 403 body is problem+json.
+T:OneOf.Types.NotFound;Use OweMe.Application.Common.NotFound; OneOf.Types.NotFound makes the reference ambiguous.

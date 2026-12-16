@@ -1,6 +1,7 @@
 using JasperFx;
 using JasperFx.CodeGeneration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Features;
 using OweMe.Api.Configuration;
 using OweMe.Api.Description;
@@ -64,15 +65,20 @@ builder.Services.AddSingleton<IApiInformationProvider, ApiInformationProvider>()
 
 builder.Services.ConfigureOptions<ConfigureJwtBearerOptions>();
 
+var apiScopePolicy = new AuthorizationPolicyBuilder()
+    .RequireAuthenticatedUser()
+    .RequireAssertion(context =>
+        context.User.FindAll("scope")
+            .SelectMany(c => c.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Contains(Constants.POLICY_API_SCOPE_CLAIM))
+    .Build();
+
+// Endpoints still name the policy explicitly; default and fallback are the backstop. An endpoint that forgets
+// RequireAuthorization, or calls it without a policy name, still needs the API scope. Opt out with AllowAnonymous.
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(Constants.POLICY_API_SCOPE, policy =>
-    {
-        policy.RequireAuthenticatedUser();
-        policy.RequireAssertion(context =>
-            context.User.FindAll("scope")
-                .SelectMany(c => c.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-                .Contains(Constants.POLICY_API_SCOPE_CLAIM));
-    });
+    .AddPolicy(Constants.POLICY_API_SCOPE, apiScopePolicy)
+    .SetDefaultPolicy(apiScopePolicy)
+    .SetFallbackPolicy(apiScopePolicy);
 
 builder.AddApplication();
 builder.AddInfrastructure();
@@ -135,12 +141,12 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference(opt =>
     {
         opt.AddPreferredSecuritySchemes("OAuth2")
             .AddPasswordFlow("OAuth2", flow => { flow.SelectedScopes = [Constants.POLICY_API_SCOPE_CLAIM]; });
-    });
+    }).AllowAnonymous();
 }
 
 app.UseHttpsRedirection();
