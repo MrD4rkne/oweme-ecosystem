@@ -8,6 +8,8 @@ updates:
     open-pull-requests-limit: 10
     cooldown:
       default-days: 3
+      # x.0.0 majors are often replaced by x.0.1 within days (Aspire 17.0.0, MessagePack 4.0.0).
+      semver-major-days: 14
     commit-message:
       prefix: "nuget"
     # We stay on the .NET 10 LTS; moving to the next major is a deliberate, single upgrade PR.
@@ -22,21 +24,28 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "Npgsql*"
         update-types: ["version-update:semver-major"]
-    # Patterns overlap, so exclude explicitly: Aspire and EF Core must never land in an auto-merged group.
+    # A dependency joins the first group it matches, so package families come first.
+    # Family groups take every update type so a family (majors included) moves in one PR; they are never auto-merged.
+    # Everything that depends on EF Core Relational belongs in nuget-efcore: a split leaves projects on different
+    # Relational versions (#184), and NuGet drags EF Core into whichever group bumps a dependent (#190).
     groups:
       nuget-efcore:
-        patterns: ["Microsoft.EntityFrameworkCore*", "Npgsql.EntityFrameworkCore*"]
-        update-types: ["minor", "patch"]
+        patterns:
+          - "Microsoft.EntityFrameworkCore*"
+          - "Npgsql.EntityFrameworkCore*"
+          - "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore"
+          - "EntityFrameworkCore.Exceptions.*"
       nuget-aspire:
         patterns: ["Aspire.*", "CommunityToolkit.Aspire.*"]
-        update-types: ["minor", "patch"]
+      nuget-wolverine:
+        patterns: ["WolverineFx*", "JasperFx*"]
       nuget-microsoft:
         patterns: ["Microsoft.*", "System.*"]
-        exclude-patterns: ["Microsoft.EntityFrameworkCore*"]
+        exclude-patterns: ["Microsoft.EntityFrameworkCore*", "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore"]
         update-types: ["minor", "patch"]
       nuget-other:
         patterns: ["*"]
-        exclude-patterns: ["Microsoft.*", "System.*", "Aspire.*", "CommunityToolkit.Aspire.*", "Npgsql.EntityFrameworkCore*"]
+        exclude-patterns: ["Microsoft.*", "System.*", "Aspire.*", "CommunityToolkit.Aspire.*", "Npgsql.EntityFrameworkCore*", "EntityFrameworkCore.Exceptions.*", "WolverineFx*", "JasperFx*"]
         update-types: ["minor", "patch"]
 
   # ansible-core for CI (Galaxy collections are not supported by Dependabot: see renovate.json)
