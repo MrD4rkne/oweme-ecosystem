@@ -24,6 +24,8 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "Npgsql*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "EntityFrameworkCore.Exceptions.*"
+        update-types: ["version-update:semver-major"]
     # A dependency joins the first group it matches, so package families come first.
     # Family groups take every update type so a family (majors included) moves in one PR; they are never auto-merged.
     # Everything that depends on EF Core Relational belongs in nuget-efcore: a split leaves projects on different
