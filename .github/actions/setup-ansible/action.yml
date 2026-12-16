@@ -14,10 +14,13 @@ runs:
     - name: Install Ansible
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      # The runner image already ships ansible-core via pipx; without --force pipx skips the pin and exits 0.
+      # The runner image ships its own ansible-core in root-owned /opt/pipx (pipx skips or can't replace it),
+      # so install the pinned one into our own venv and put it first on PATH for the later steps.
       run: |
-        pipx install --force ansible-core --pip-args="-c requirements.txt"
-        ansible --version
+        python3 -m venv "$RUNNER_TEMP/ansible"
+        "$RUNNER_TEMP/ansible/bin/pip" install --quiet -r requirements.txt
+        echo "$RUNNER_TEMP/ansible/bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/ansible/bin/ansible" --version
 
     - name: Install collections
       shell: bash
