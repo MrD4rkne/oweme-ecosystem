@@ -34,9 +34,17 @@ Keycloak, configured in `compose.yaml`. The dev realm is imported from `auth/rea
 
 ## Dependency updates
 
-Dependabot (`.github/dependabot.yml`) opens weekly NuGet PRs grouped by family (`nuget-efcore`, `nuget-aspire`, `nuget-microsoft`, `nuget-other`, minor and patch together), with a 3-day cooldown on new releases.
-`.github/workflows/dependabot-auto-merge.yml` enables auto-merge for any group named `nuget-*`; it merges once the required checks on `main` pass.
-Major NuGet bumps and GitHub Actions PRs are not grouped and need a manual merge.
+Dependabot is the default; Renovate only covers what Dependabot cannot update. Both wait 3 days after a release.
+
+- **Dependabot** (`.github/dependabot.yml`), weekly:
+  - NuGet in `api/` (including `Directory.Packages.props` and the `msbuild-sdks` in `global.json`), grouped `nuget-efcore`, `nuget-aspire`, `nuget-microsoft`, `nuget-other`. Majors of runtime-aligned packages are ignored: we stay on .NET 10 LTS.
+  - GitHub Actions (SHA-pinned, minor/patch grouped).
+  - `ansible-core` (`infra/step_02_configure_vm/requirements.txt`).
+- **Renovate** (`renovate.json`, Mend GitHub App), scoped by `includePaths`:
+  - Ansible Galaxy collections (`infra/step_02_configure_vm/requirements.yml`): Dependabot has no Galaxy support. `community.general` is held below 14, which moved the Keycloak modules out.
+  - `api/dotnet-tools.json`: Dependabot only reads `.config/dotnet-tools.json`.
+
+`.github/workflows/dependabot-auto-merge.yml` auto-merges the `nuget-microsoft` and `nuget-other` groups once required checks pass; everything else is merged by hand.
 Smoke tests are not part of PR CI; the nightly workflow runs them against `docker compose`, so Keycloak/JWT regressions from an auto-merge show up the next day.
 
 ## License
