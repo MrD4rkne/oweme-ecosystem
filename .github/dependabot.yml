@@ -39,6 +39,16 @@ updates:
         exclude-patterns: ["Microsoft.*", "System.*", "Aspire.*", "CommunityToolkit.Aspire.*", "Npgsql.EntityFrameworkCore*"]
         update-types: ["minor", "patch"]
 
+  # ansible-core for CI (Galaxy collections are not supported by Dependabot: see renovate.json)
+  - package-ecosystem: "pip"
+    directory: "/infra/step_02_configure_vm"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "ansible"
+
   # GitHub Actions Updates
   - package-ecosystem: "github-actions"
     directory: "/"

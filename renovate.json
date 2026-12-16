@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Only what Dependabot cannot update: Ansible Galaxy collections and api/dotnet-tools.json (Dependabot only reads .config/dotnet-tools.json). Everything else stays in .github/dependabot.yml.",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["ansible-galaxy", "nuget"],
+  "includePaths": ["infra/step_02_configure_vm/requirements.yml", "api/dotnet-tools.json"],
+  "minimumReleaseAge": "3 days",
+  "packageRules": [
+    {
+      "description": "Keycloak modules left community.general in 14; stay on 13 until we migrate to middleware_automation.keycloak.",
+      "matchPackageNames": ["community.general"],
+      "allowedVersions": "<14"
+    },
+    {
+      "matchManagers": ["ansible-galaxy"],
+      "groupName": "ansible collections",
+      "commitMessagePrefix": "ansible:"
+    },
+    {
+      "description": "dotnet-ef follows EF Core: stay on .NET 10, like Dependabot's ignore rules.",
+      "matchManagers": ["nuget"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["nuget"],
+      "commitMessagePrefix": "dotnet-tools:"
+    }
+  ]
+}
