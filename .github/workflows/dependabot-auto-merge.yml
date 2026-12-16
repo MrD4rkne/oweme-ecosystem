@@ -19,6 +19,7 @@ jobs:
 
       # Merges deploy to production: only allowlisted groups, never a major, and never EF Core or Aspire
       # (checked by package name, because NuGet can drag them into another group's PR, as in #190).
+      # nuget-wolverine is manual on purpose: Wolverine pulls Roslyn, which must stay in step with EF Design.
       - if: |
           contains(fromJSON('["nuget-microsoft","nuget-other"]'), steps.metadata.outputs.dependency-group) &&
           steps.metadata.outputs.update-type != 'version-update:semver-major' &&
