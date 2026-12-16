@@ -62,7 +62,7 @@
   tags: [base, docker]
 
 - name: Add deploy user's authorized key
-  authorized_key:
+  ansible.posix.authorized_key:
     user: deploy
     key: "{{ deploy_user_ssh_pubkey }}"
     state: present

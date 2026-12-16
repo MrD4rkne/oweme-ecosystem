@@ -45,3 +45,35 @@ jobs:
           file: api/api/src/OweMe.Api/Dockerfile
           push: false
           cache-from: type=gha
+
+  verify-ansible:
+    name: Verify Ansible playbooks resolve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: changes
+        with:
+          filters: |
+            infra:
+              - 'infra/step_02_configure_vm/**'
+              - '.github/actions/setup-ansible/**'
+
+      # Same setup as the deploys, so a module missing from requirements.yml fails here, not mid-deploy.
+      # Dummy credentials: --syntax-check resolves every module but never decrypts the vault or connects.
+      - uses: ./.github/actions/setup-ansible
+        if: steps.changes.outputs.infra == 'true'
+        with:
+          ssh_key: dummy
+          vault_password: dummy
+
+      - name: Syntax-check playbooks
+        if: steps.changes.outputs.infra == 'true'
+        working-directory: infra/step_02_configure_vm
+        run: |
+          for env in staging production; do
+            for pb in site.yml restore.yml; do
+              ansible-playbook -i "inventory/$env/hosts.ini" "$pb" --syntax-check --vault-password-file .vault_pass
+            done
+          done
