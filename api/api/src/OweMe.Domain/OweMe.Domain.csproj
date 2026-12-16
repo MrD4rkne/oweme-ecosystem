@@ -2,5 +2,10 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" />
         <PackageReference Include="StronglyTypedId" />
+        <PackageReference Include="OneOf" />
+    </ItemGroup>
+    <ItemGroup>
+        <Using Include="OneOf" />
+        <Using Include="OneOf.Types.Success" Alias="Success" />
     </ItemGroup>
 </Project>

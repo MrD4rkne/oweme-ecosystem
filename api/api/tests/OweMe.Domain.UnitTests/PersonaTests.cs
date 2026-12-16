@@ -9,14 +9,10 @@ public sealed class PersonaTests
     public void CanUserAccess_ShouldReturnTrue_WhenUserIdMatches()
     {
         // Arrange
-        var userId = new UserId(Guid.NewGuid());
-        var persona = new Persona
-        {
-            Id = new PersonaId(Guid.NewGuid()),
-            UserId = userId,
-            Name = "Test Persona",
-            CreatedBy = new UserId(Guid.NewGuid())
-        };
+        var creator = NewUserId();
+        var userId = NewUserId();
+        var persona = CreatePersona(creator);
+        persona.Assign(creator, userId);
 
         // Act
         var result = persona.CanUserAccess(userId);
@@ -29,14 +25,9 @@ public sealed class PersonaTests
     public void CanUserAccess_ShouldReturnTrue_WhenCreatedByMatchesButLinkedToAnotherUser()
     {
         // Arrange
-        var userId = new UserId(Guid.NewGuid());
-        var persona = new Persona
-        {
-            Id = new PersonaId(Guid.NewGuid()),
-            UserId = new UserId(Guid.NewGuid()),
-            Name = "Test Persona",
-            CreatedBy = userId
-        };
+        var userId = NewUserId();
+        var persona = CreatePersona(userId);
+        persona.Assign(userId, NewUserId());
 
         // Act
         var result = persona.CanUserAccess(userId);
@@ -49,18 +40,12 @@ public sealed class PersonaTests
     public void CanUserAccess_ShouldReturnFalse_WhenUserIdDoesNotMatch()
     {
         // Arrange
-        var userId = new UserId(Guid.NewGuid());
-        var anotherUserId = new UserId(Guid.NewGuid());
-        var persona = new Persona
-        {
-            Id = new PersonaId(Guid.NewGuid()),
-            UserId = userId,
-            Name = "Test Persona",
-            CreatedBy = userId
-        };
+        var creator = NewUserId();
+        var persona = CreatePersona(creator);
+        persona.Assign(creator, NewUserId());
 
         // Act
-        var result = persona.CanUserAccess(anotherUserId);
+        var result = persona.CanUserAccess(NewUserId());
 
         // Assert
         result.ShouldBeFalse();
@@ -70,14 +55,8 @@ public sealed class PersonaTests
     public void CanUserAccess_ShouldReturnTrue_WhenUserIdIsNotSetButCreatedByMatches()
     {
         // Arrange
-        var userId = new UserId(Guid.NewGuid());
-        var persona = new Persona
-        {
-            Id = new PersonaId(Guid.NewGuid()),
-            UserId = null,
-            Name = "Test Persona",
-            CreatedBy = userId
-        };
+        var userId = NewUserId();
+        var persona = CreatePersona(userId);
 
         // Act
         var result = persona.CanUserAccess(userId);
@@ -90,20 +69,21 @@ public sealed class PersonaTests
     public void CanUserAccess_ShouldReturnFalse_WhenUserIdIsNotSetAndCreatedByDoesNotMatch()
     {
         // Arrange
-        var userId = new UserId(Guid.NewGuid());
-        var anotherUserId = new UserId(Guid.NewGuid());
-        var persona = new Persona
-        {
-            Id = new PersonaId(Guid.NewGuid()),
-            UserId = null,
-            Name = "Test Persona",
-            CreatedBy = userId
-        };
+        var persona = CreatePersona(NewUserId());
 
         // Act
-        var result = persona.CanUserAccess(anotherUserId);
+        var result = persona.CanUserAccess(NewUserId());
 
         // Assert
         result.ShouldBeFalse();
     }
+
+    private static UserId NewUserId() => new(Guid.NewGuid());
+
+    private static Persona CreatePersona(UserId createdBy) => new()
+    {
+        Id = new PersonaId(Guid.NewGuid()),
+        Name = "Test Persona",
+        CreatedBy = createdBy
+    };
 }

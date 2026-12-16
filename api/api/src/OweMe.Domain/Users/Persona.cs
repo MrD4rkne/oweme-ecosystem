@@ -1,3 +1,4 @@
+using OneOf.Types;
 using OweMe.Domain.Common;
 
 namespace OweMe.Domain.Users;
@@ -16,12 +17,30 @@ public sealed class Persona : AuditableEntity
 {
     public required PersonaId Id { get; init; }
 
-    public required UserId? UserId { get; init; }
+    public UserId? UserId { get; private set; }
 
     public required string Name { get; init; }
 
     public bool CanUserAccess(UserId userId)
     {
         return CreatedBy == userId || UserId == userId;
+    }
+
+    public bool IsAssigned => UserId is not null;
+
+    public OneOf<Success, NotCreator, AlreadyAssigned> Assign(UserId requestedBy, UserId assignee)
+    {
+        if (requestedBy != CreatedBy)
+        {
+            return new NotCreator();
+        }
+
+        if (IsAssigned)
+        {
+            return new AlreadyAssigned();
+        }
+
+        UserId = assignee;
+        return new Success();
     }
 }

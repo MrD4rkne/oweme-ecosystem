@@ -61,7 +61,7 @@ public class ExpenseMigrationsTests() : PostgresTestBase("oweme_expense_migratio
     {
         await using var context = CreateContext();
 
-        var persona = new Persona { Id = PersonaId.New(), UserId = null, Name = "Alice" };
+        var persona = new Persona { Id = PersonaId.New(), Name = "Alice" };
         context.Personas.Add(persona);
 
         if (withSplit)

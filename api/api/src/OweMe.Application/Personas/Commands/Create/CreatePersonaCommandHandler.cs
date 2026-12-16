@@ -1,5 +1,4 @@
 ﻿using OweMe.Domain.Users;
-
 namespace OweMe.Application.Personas.Commands.Create;
 
 public static class CreatePersonaCommandHandler
@@ -12,7 +11,6 @@ public static class CreatePersonaCommandHandler
         {
             Id = new(Guid.CreateVersion7(timeProvider.GetUtcNow())),
             Name = message.Name,
-            UserId = null, // For now, we are not associating the persona with a specific user.
         };
 
         context.Personas.Add(persona);
