@@ -5,6 +5,8 @@ Inventories live in `inventory/staging` and `inventory/production`; secrets in e
 The VMs are changed only through GitHub Actions (deploys, Configure Environments, Restore databases), which run one at a time per environment. SSH is for reading and for break-glass when Actions is down.
 
 ```bash
+pipx install --force ansible-core --pip-args="-c requirements.txt"   # pinned versions, same as CI
+ansible-galaxy collection install -r requirements.yml
 ansible-playbook site.yml -i inventory/staging/hosts.ini --vault-password-file .vault_pass
 ```
 
