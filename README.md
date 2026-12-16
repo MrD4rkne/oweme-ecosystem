@@ -44,7 +44,7 @@ Dependabot is the default; Renovate only covers what Dependabot cannot update. B
   - Ansible Galaxy collections (`infra/step_02_configure_vm/requirements.yml`): Dependabot has no Galaxy support. `community.general` is held below 14, which moved the Keycloak modules out.
   - `api/dotnet-tools.json`: Dependabot only reads `.config/dotnet-tools.json`.
 
-`.github/workflows/dependabot-auto-merge.yml` auto-merges the `nuget-microsoft` and `nuget-other` groups once required checks pass; everything else is merged by hand. (It has failed at startup since 2026-12-04; until fixed, merge those by hand too.)
+`.github/workflows/dependabot-auto-merge.yml` auto-merges the `nuget-microsoft` and `nuget-other` groups once required checks pass; everything else is merged by hand.
 Smoke tests are not part of PR CI; the nightly workflow runs them against `docker compose`, so Keycloak/JWT regressions from an auto-merge show up the next day.
 
 ## License
