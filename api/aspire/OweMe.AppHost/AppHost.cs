@@ -1,4 +1,4 @@
-using Projects;
+const string ApiProject = "../../api/src/OweMe.Api/OweMe.Api.csproj";
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -22,13 +22,13 @@ var keycloak = builder.AddKeycloak("keycloak", 8080)
     .WithOtlpExporter();
 
 // No launch profile: the migrator is a one-shot `migrate` command and must not bind the api's ports.
-var apiMigrator = builder.AddProject<OweMe_Api>("api-migrator", launchProfileName: null)
+var apiMigrator = builder.AddDotnetProject("api-migrator", ApiProject, o => o.ExcludeLaunchProfile = true)
     .WithArgs("migrate")
     .WithReference(apiDb)
     .WaitFor(apiDb)
     .WithEnvironment("Database__ConnectionString", apiDb);
 
-_ = builder.AddProject<OweMe_Api>("api")
+_ = builder.AddDotnetProject("api", ApiProject)
     .WithHttpEndpoint(5000, name: "http")
     .WithReference(apiDb)
     .WithReference(keycloak)
