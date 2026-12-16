@@ -17,11 +17,13 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # EF Core and Aspire bumps can change migrations/runtime behaviour and merges deploy to production: review those by hand.
+      # Merges deploy to production: only allowlisted groups, never a major, and never EF Core or Aspire
+      # (checked by package name, because NuGet can drag them into another group's PR, as in #190).
       - if: |
-          startsWith(steps.metadata.outputs.dependency-group, 'nuget-') &&
-          steps.metadata.outputs.dependency-group != 'nuget-efcore' &&
-          steps.metadata.outputs.dependency-group != 'nuget-aspire'
+          contains(fromJSON('["nuget-microsoft","nuget-other"]'), steps.metadata.outputs.dependency-group) &&
+          steps.metadata.outputs.update-type != 'version-update:semver-major' &&
+          !contains(steps.metadata.outputs.dependency-names, 'EntityFrameworkCore') &&
+          !contains(steps.metadata.outputs.dependency-names, 'Aspire')
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
