@@ -25,5 +25,9 @@ internal sealed class PersonaConfiguration : IEntityTypeConfiguration<Persona>
         modelBuilder
             .Property(p => p.UserId)
             .HasConversion<UserIdConverter>();
+
+        modelBuilder
+            .Property<uint>("Version")
+            .IsRowVersion();
     }
 }

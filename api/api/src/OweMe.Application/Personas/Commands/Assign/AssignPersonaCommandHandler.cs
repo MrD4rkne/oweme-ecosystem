@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using OweMe.Application.Common;
+using Wolverine.Attributes;
 
 namespace OweMe.Application.Personas.Commands.Assign;
 
 public static class AssignPersonaCommandHandler
 {
+    [RetryNow(typeof(DbUpdateConcurrencyException), 50, 100, 250)]
     public static async Task<OneOf<Success, NotFound, Forbidden, Conflict>> Handle(AssignPersonaCommand message,
         IPersonaContext personaContext,
         IUserContext userContext,
