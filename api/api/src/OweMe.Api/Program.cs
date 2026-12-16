@@ -154,6 +154,14 @@ app.UseStatusCodePages();
 
 app.MapDefaultEndpoints();
 
+// The build-time OpenAPI generator (GetDocument.Insider) treats any stderr output as an error, and JasperFx 3
+// prints "Searching ... for commands" to stderr, so skip command parsing when the generator hosts the app.
+if (System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider")
+{
+    await app.RunAsync();
+    return 0;
+}
+
 return await app.RunJasperFxCommands(args);
 
 namespace OweMe.Api
