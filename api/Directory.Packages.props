@@ -28,9 +28,9 @@
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.1" />
     <PackageVersion Include="OneOf" Version="3.0.271" />
     <PackageVersion Include="StronglyTypedId" Version="1.0.0-beta08" />
-    <PackageVersion Include="WolverineFx" Version="7.1.1" />
-    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.1.1" />
-    <PackageVersion Include="WolverineFx.FluentValidation" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx" Version="7.4.0" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.4.0" />
+    <PackageVersion Include="WolverineFx.FluentValidation" Version="7.4.0" />
     <!-- Must match the Roslyn that WolverineFx.RuntimeCompilation pulls; EF Design 10 otherwise pins Workspaces.Common to exactly 5.0.0 (NU1608). Bump only with Wolverine. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.9.0" />
     <!-- Monitoring -->
